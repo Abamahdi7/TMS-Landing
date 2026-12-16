@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="fr" dir="ltr">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -9,7 +9,56 @@
     const WEBSITE_URL = "";
     const OFFER_URL = "";
 
+    const languages = {
+      fr: {
+        direction: "ltr", label: "Choisir la langue",
+        websiteTitle: "Notre site web", websiteDescription: "Une vision plus intelligente du transport",
+        offerTitle: "Notre offre pour vous", offerDescription: "Votre prochaine étape commence ici"
+      },
+      en: {
+        direction: "ltr", label: "Choose a language",
+        websiteTitle: "Our Website", websiteDescription: "A smarter way forward",
+        offerTitle: "Our Offer for You", offerDescription: "Your next step starts here"
+      },
+      ar: {
+        direction: "rtl", label: "اختر اللغة",
+        websiteTitle: "موقعنا الإلكتروني", websiteDescription: "نحو مستقبل أكثر ذكاءً",
+        offerTitle: "عرضنا لكم", offerDescription: "خطوتكم القادمة تبدأ هنا"
+      }
+    };
+    const languagePreferenceKey = "tms-landing-language";
+
     document.addEventListener("DOMContentLoaded", () => {
+      const selector = document.getElementById("language");
+      const applyLanguage = (language) => {
+        const copy = languages[language];
+        document.documentElement.lang = language;
+        document.documentElement.dir = copy.direction;
+        selector.value = language;
+        selector.setAttribute("aria-label", copy.label);
+        document.getElementById("website-title").textContent = copy.websiteTitle;
+        document.getElementById("website-description").textContent = copy.websiteDescription;
+        document.getElementById("offer-title").textContent = copy.offerTitle;
+        document.getElementById("offer-description").textContent = copy.offerDescription;
+      };
+
+      let savedLanguage = null;
+      try {
+        savedLanguage = localStorage.getItem(languagePreferenceKey);
+      } catch {
+        // French remains the default when storage is unavailable.
+      }
+      applyLanguage(Object.hasOwn(languages, savedLanguage) ? savedLanguage : "fr");
+
+      selector.addEventListener("change", () => {
+        applyLanguage(selector.value);
+        try {
+          localStorage.setItem(languagePreferenceKey, selector.value);
+        } catch {
+          // The new language still applies to this visit.
+        }
+      });
+
       const destinations = { website: WEBSITE_URL, offer: OFFER_URL };
 
       for (const [id, destination] of Object.entries(destinations)) {
@@ -68,6 +117,40 @@
       width: min(100%, 30rem);
       display: grid;
       gap: clamp(14px, 2.25vh, 22px);
+    }
+
+    .language-control {
+      position: absolute;
+      z-index: 1;
+      top: max(12px, env(safe-area-inset-top));
+      right: max(12px, env(safe-area-inset-right));
+      color: #c0d8ff;
+      direction: ltr;
+    }
+
+    .language-control svg {
+      position: absolute;
+      top: 13px;
+      left: 10px;
+      width: 18px;
+      height: 18px;
+      pointer-events: none;
+    }
+
+    .language-control select {
+      min-height: 44px;
+      padding: 0 8px 0 33px;
+      border: 1px solid #7aa8fa49;
+      border-radius: 12px;
+      background: #142440;
+      color: inherit;
+      font: 600 0.875rem "Segoe UI", Arial, sans-serif;
+      cursor: pointer;
+    }
+
+    .language-control select:focus-visible {
+      outline: 2px solid var(--edge);
+      outline-offset: 3px;
     }
 
     .logo {
@@ -162,8 +245,12 @@
       width: 19px;
       height: 19px;
       color: #a3c5ff;
+      transform: scaleX(var(--arrow-direction, 1));
       transition: transform .28s var(--enter), color .28s ease;
     }
+
+    [dir="rtl"] .card { --arrow-direction: -1; }
+    [dir="rtl"] .card strong { letter-spacing: normal; }
 
     .card strong {
       display: block;
@@ -187,7 +274,10 @@
         border-color: #8ab6ffb0;
         box-shadow: inset 0 1px 0 #c4d8ff40, 0 16px 36px #060b19ac, 0 0 22px #2563eb55;
       }
-      .card:hover .arrow { transform: translateX(4px); color: #edf5ff; }
+      .card:hover .arrow {
+        transform: scaleX(var(--arrow-direction, 1)) translateX(4px);
+        color: #edf5ff;
+      }
     }
 
     .card:active {
@@ -197,7 +287,10 @@
       transition-duration: .12s;
     }
 
-    .card:active .arrow { transform: translateX(3px); color: #fff; }
+    .card:active .arrow {
+      transform: scaleX(var(--arrow-direction, 1)) translateX(3px);
+      color: #fff;
+    }
 
     @keyframes drift {
       to { background-position: 62% 54%, 38% 63%, center; }
@@ -219,13 +312,20 @@
         transition: none;
       }
 
-      .card:hover, .card:active, .card:hover .arrow, .card:active .arrow {
-        transform: none;
-      }
+      .card:hover, .card:active { transform: none; }
+      .card:hover .arrow, .card:active .arrow { transform: scaleX(var(--arrow-direction, 1)); }
     }
   </style>
 </head>
 <body>
+  <div class="language-control">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>
+    <select id="language" aria-label="Choisir la langue">
+      <option value="fr" lang="fr" selected>FR</option>
+      <option value="en" lang="en">EN</option>
+      <option value="ar" lang="ar">AR</option>
+    </select>
+  </div>
   <main>
     <img class="logo" src="./tms-logo.webp" width="288" height="288" alt="TMS — Transport Management System">
 
@@ -234,8 +334,8 @@
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>
       </span>
       <span>
-        <strong id="website-title">Our Website</strong>
-        <small id="website-description">A smarter way forward</small>
+        <strong id="website-title">Notre site web</strong>
+        <small id="website-description">Une vision plus intelligente du transport</small>
       </span>
       <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
     </a>
@@ -245,8 +345,8 @@
         <svg viewBox="0 0 24 24"><path d="M13.5 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9.5L13.5 3Z"/><path d="M13 3v7h7M8 14h8m-8 3h5"/></svg>
       </span>
       <span>
-        <strong id="offer-title">Our Offer for You</strong>
-        <small id="offer-description">Your next step starts here</small>
+        <strong id="offer-title">Notre offre pour vous</strong>
+        <small id="offer-description">Votre prochaine étape commence ici</small>
       </span>
       <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
     </a>
